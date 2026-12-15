@@ -70,9 +70,28 @@ for job in jobs:
     if not isinstance(location, str):
         raise RuntimeError("Unexpected location format")
 
-    if not all([job_id, title, location, description, url]):
+   required = {
+        "job_id": job_id,
+        "title": title,
+        "location": location,
+        "description": description,
+        "url": url
+    }
+
+    missing = [
+        key for key, value in required.items()
+        if not value
+    ]
+
+    if missing:
+        print(f"JOB: {title}")
+        print(f"MISSING FIELDS: {missing}")
+        print(f"AVAILABLE FIELDS: {list(job.keys())}")
+        print(f"JOB DATA: {job}")
+
         raise RuntimeError(
-            f"Missing required fields for {title}"
+            f"Missing fields: {missing}"
+        )
         )
 
     if job_id in seen:

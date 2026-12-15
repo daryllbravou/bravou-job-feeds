@@ -1,0 +1,43 @@
+name: Bravou Job Feed
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bravou-job-feed
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Scrape G42 jobs
+        run: python scrape_g42.py
+
+      - name: Publish XML feed
+        run: |
+          git config user.name "Bravou Job Bot"
+          git config user.email "bot@bravou.com"
+          git add public/g42.xml
+          if ! git diff --cached --quiet; then
+            git commit -m "Update G42 job feed"
+            git push
+          fi
